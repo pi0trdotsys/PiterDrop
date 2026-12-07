@@ -6,6 +6,10 @@ Built on [copyparty](https://github.com/9001/copyparty) (Docker). Polish version
 
 It joins your tailnet as its own node, `pa` (`http://pa`).
 
+![PiterDrop on a phone: login, inbox, file actions, note](docs/screenshots/piterdrop-mobile.png)
+
+*Login, inbox, file actions and a quick note (the app UI is currently in Polish).*
+
 - **Phone first:** big send button, photos / camera / note shortcuts, live inbox (new files from
   other devices show up in seconds), thumbnails, download / share / copy / delete, zip of everything.
 - **Resumable:** files go up in 4 MiB chunks; after a dropped connection the upload continues from

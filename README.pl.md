@@ -7,6 +7,10 @@ English: [README.md](README.md).
 
 W tailnecie pojawia się jako osobny węzeł `pa` (`http://pa`).
 
+![PiterDrop na telefonie: logowanie, skrzynka, akcje na pliku, notatka](docs/screenshots/piterdrop-mobile.png)
+
+*Logowanie, skrzynka Odebrane, akcje na pliku i szybka notatka.*
+
 - **Telefon na pierwszym miejscu:** duży przycisk wysyłania, skróty Zdjęcia / Aparat / Notatka,
   żywa skrzynka, miniatury, pobieranie / udostępnianie / kopiowanie / usuwanie, zip wszystkiego.
 - **Wznawianie:** pliki lecą porcjami po 4 MiB; po zerwaniu połączenia wysyłanie wraca od miejsca,
