@@ -1,0 +1,5 @@
+cfg/copyparty.conf
+data/
+__pycache__/
+.pytest_cache/
+.venv/

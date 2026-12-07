@@ -1,0 +1,42 @@
+# PiterDrop
+
+Wymiana plików w stylu AirDrop między własnymi urządzeniami, serwowana z Raspberry Pi przez
+[Tailscale](https://tailscale.com). Zdjęcia i pliki między telefonem a laptopem - bez chmury,
+nic w publicznym internecie. Oparte na [copyparty](https://github.com/9001/copyparty) (Docker).
+English: [README.md](README.md).
+
+W tailnecie pojawia się jako osobny węzeł `pa` (`http://pa`).
+
+- **Telefon na pierwszym miejscu:** duży przycisk wysyłania, skróty Zdjęcia / Aparat / Notatka,
+  żywa skrzynka, miniatury, pobieranie / udostępnianie / kopiowanie / usuwanie, zip wszystkiego.
+- **Wznawianie:** pliki lecą porcjami po 4 MiB; po zerwaniu połączenia wysyłanie wraca od miejsca,
+  które serwer już ma.
+- **PWA:** z HTTPS (`docker-compose.https.yml`, wymaga *Enable HTTPS* na stronie DNS w Tailscale)
+  instaluje się na ekranie głównym i pojawia się w menu „Udostępnij” na Androidzie.
+- **Oszczędza kartę SD i RAM:** katalog wymiany i indeks to **tmpfs**, pliki znikają po 36 h,
+  wolumen ma limit 640 MiB, wymagane jest logowanie. Po restarcie Pi wymiana jest pusta.
+  Surowy interfejs copyparty i WebDAV: `http://pa/drop/`.
+
+## Uruchomienie
+
+```sh
+cp cfg/copyparty.conf.example cfg/copyparty.conf
+sed -i "s/CHANGE-ME/$(openssl rand -base64 18 | tr -d '/+=')/" cfg/copyparty.conf
+export TS_AUTHKEY=tskey-auth-...          # panel Tailscale -> Settings -> Keys; tylko przy pierwszym starcie
+docker compose up -d                       # http://pa
+# opcjonalnie PWA (HTTPS + port 80):
+docker compose -f docker-compose.yml -f docker-compose.https.yml up -d
+```
+
+Konto to `piotr` (zmienisz w `cfg/copyparty.conf`, tam też rozmiar i czas życia: `vmaxb`, `lifetime`).
+
+## Testy
+
+```sh
+pip install pytest pyyaml pillow
+pytest
+```
+
+## Licencja
+
+MIT - zobacz [LICENSE](LICENSE).
