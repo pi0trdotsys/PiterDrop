@@ -7,12 +7,13 @@ English: [README.md](README.md).
 
 W tailnecie pojawia się jako osobny węzeł `pa` (`http://pa`).
 
-![PiterDrop na telefonie: logowanie, skrzynka, akcje na pliku, notatka](docs/screenshots/piterdrop-mobile.png)
+![PiterDrop na telefonie: logowanie, skrzynka, akcje na pliku, notatka](docs/screenshots/piterdrop-mobile-pl.png)
 
-*Logowanie, skrzynka Odebrane, akcje na pliku i szybka notatka.*
+*Logowanie, skrzynka Odebrane, akcje na pliku i szybka notatka. Interfejs jest po polsku i po angielsku (zależnie od języka przeglądarki; przełącznik PL/EN w rogu).*
 
 - **Telefon na pierwszym miejscu:** duży przycisk wysyłania, skróty Zdjęcia / Aparat / Notatka,
   żywa skrzynka, miniatury, pobieranie / udostępnianie / kopiowanie / usuwanie, zip wszystkiego.
+- **Dwa języki:** interfejs po polsku i angielsku; zależnie od języka przeglądarki, przełącznik PL/EN (zapamiętywany na urządzeniu).
 - **Wznawianie:** pliki lecą porcjami po 4 MiB; po zerwaniu połączenia wysyłanie wraca od miejsca,
   które serwer już ma.
 - **PWA:** z HTTPS (`docker-compose.https.yml`, wymaga *Enable HTTPS* na stronie DNS w Tailscale)

@@ -8,6 +8,7 @@
   const CHUNK = 4 * 1024 * 1024;
   const PART = ".pdpart";
   const $ = (id) => document.getElementById(id);
+  const t = PD_I18N.t;
 
   let files = [];
   let known = null;            // Set nazw widzianych w liscie (null = pierwsze ladowanie)
@@ -26,7 +27,7 @@
   };
   const fmtSpan = (s) => {
     s = Math.max(0, Math.round(s));
-    if (s < 90) return "chwilę";
+    if (s < 90) return t("moment");
     if (s < 5400) return Math.round(s / 60) + " min";
     if (s < 172800) return Math.round(s / 3600) + " h";
     return Math.round(s / 86400) + " d";
@@ -37,26 +38,26 @@
   const isImg = (n) => /\.(jpe?g|png|gif|webp|bmp|avif)$/i.test(n);
   const isTxt = (n) => /\.txt$/i.test(n);
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const extOf = (n) => { const m = /\.([A-Za-z0-9]{1,4})$/.exec(n); return m ? m[1].toUpperCase() : "PLIK"; };
+  const extOf = (n) => { const m = /\.([A-Za-z0-9]{1,4})$/.exec(n); return m ? m[1].toUpperCase() : t("fileExt"); };
 
   let toastT;
   function toast(msg, ms = 2600) {
-    const t = $("toast");
-    t.textContent = msg; t.hidden = false;
-    clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, ms);
+    const el = $("toast");
+    el.textContent = msg; el.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms);
   }
 
   const safeName = (raw) => {
-    let n = String(raw || "plik").replace(/[<>:"|?*\\/\u0000-\u001f]/g, "_").trim();
+    let n = String(raw || t("fileName")).replace(/[<>:"|?*\\/\u0000-\u001f]/g, "_").trim();
     n = n.replace(/^\.+/, "_");
     if (n.length > 140) { const m = /(\.[A-Za-z0-9]{1,6})$/.exec(n); n = n.slice(0, 130) + (m ? m[1] : ""); }
-    return n || "plik";
+    return n || t("fileName");
   };
   const uniqueName = (name, taken) => {
     if (!taken.has(name)) return name;
     const m = /^(.*?)(\.[^.]*)?$/.exec(name);
     for (let i = 2; i < 1000; i++) {
-      const c = (m[1] || "plik") + " (" + i + ")" + (m[2] || "");
+      const c = (m[1] || t("fileName")) + " (" + i + ")" + (m[2] || "");
       if (!taken.has(c)) return c;
     }
     return Date.now() + "-" + name;
@@ -72,10 +73,12 @@
   };
 
   /* ---------- polaczenie i logowanie ---------- */
-  function setChip(state, text) {
+  let chipState = ["", "connecting"];
+  function setChip(state, key) {
+    chipState = [state, key];
     const c = $("chip");
     c.className = "chip " + state;
-    c.lastElementChild.textContent = text;
+    c.lastElementChild.textContent = t(key);
   }
 
   async function fetchList() {
@@ -89,17 +92,17 @@
     try { d = await fetchList(); }
     catch (e) {
       if (e.status === 401 || e.status === 403 || e.status === 404) return showLogin();
-      setChip("bad", "brak połączenia");
+      setChip("bad", "noConn");
       return;
     }
     if (!d.perms || !d.perms.includes("write")) {
       // Zalogowany, ale serwer nie pozwala zapisywac: to nie jest problem z haslem.
-      if (d.acct && d.acct !== "*") return showLogin("Zalogowano jako " + d.acct + ", ale serwer nie pozwala zapisywać w katalogu wymiany (sprawdź uprawnienia /w/drop).");
+      if (d.acct && d.acct !== "*") return showLogin(t("noWrite", d.acct));
       return showLogin();
     }
     loggedIn = true;
     $("login").hidden = true; $("app").hidden = false;
-    setChip("ok", "połączono");
+    setChip("ok", "connected");
     if (d.cfg && d.cfg.lifetime) lifetime = d.cfg.lifetime;
     $("ttl").textContent = Math.round(lifetime / 3600) + " h";
     files = (d.files || [])
@@ -134,11 +137,11 @@
           good = !!(d && d.perms && d.perms.includes("write"));
         } catch (_) {}
         err.textContent = good
-          ? "Hasło jest poprawne, ale przeglądarka nie zapisała logowania (ciasteczka zablokowane lub tryb prywatny?)."
-          : "Nieprawidłowe hasło.";
+          ? t("pwNoCookie")
+          : t("pwBad");
       }
       if (loggedIn) $("pw").value = "";
-    } catch (_) { err.textContent = "Brak połączenia z serwerem."; }
+    } catch (_) { err.textContent = t("noServer"); }
   });
 
   /* ---------- lista odebranych ---------- */
@@ -170,8 +173,8 @@
   function metaFor(f) {
     const now = Date.now() / 1000;
     const ago = now - f.ts, left = f.ts + lifetime - now;
-    return fmtSize(f.size) + " · " + (ago < 90 ? "przed chwilą" : fmtSpan(ago) + " temu") +
-      " · znika za ~" + fmtSpan(left);
+    return fmtSize(f.size) + " · " + (ago < 90 ? t("justNow") : t("ago", fmtSpan(ago))) +
+      " · " + t("expiresIn", fmtSpan(left));
   }
 
   function renderList() {
@@ -195,7 +198,7 @@
     $("empty").hidden = files.length > 0;
     $("bZip").hidden = files.length < 2;
     if (fresh.length) {
-      toast(fresh.length === 1 ? "Nowy plik: " + fresh[0] : "Nowe pliki: " + fresh.length);
+      toast(fresh.length === 1 ? t("newFile", fresh[0]) : t("newFiles", fresh.length));
       if (navigator.vibrate) navigator.vibrate(40);
     }
     known = new Set(files.map((f) => f.name));
@@ -213,7 +216,7 @@
     $("sMeta").textContent = metaFor(f);
     const a = $("sDown");
     a.href = urlOf(f.name) + "?dl"; a.download = f.name;
-    $("sCopy").textContent = isTxt(f.name) ? "Kopiuj tekst" : "Kopiuj link";
+    $("sCopy").textContent = isTxt(f.name) ? t("copyText") : t("copyLink");
     $("sShare").hidden = !navigator.share;
     $("sheetBg").hidden = false; $("sheet").hidden = false;
   }
@@ -229,8 +232,8 @@
       let text = location.origin + urlOf(cur.name);
       if (isTxt(cur.name) && cur.size < 200000) text = await (await fetch(urlOf(cur.name), { credentials: "same-origin" })).text();
       await navigator.clipboard.writeText(text);
-      toast("Skopiowano");
-    } catch (_) { toast("Nie udało się skopiować"); }
+      toast(t("copied"));
+    } catch (_) { toast(t("copyFail")); }
     closeSheets();
   });
 
@@ -243,18 +246,18 @@
       const file = new File([blob], f.name, { type: blob.type });
       if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
       else await navigator.share({ title: f.name, url: location.origin + urlOf(f.name) });
-    } catch (e) { if (e && e.name !== "AbortError") toast("Nie udało się udostępnić"); }
+    } catch (e) { if (e && e.name !== "AbortError") toast(t("shareFail")); }
     closeSheets();
   });
 
   $("sDel").addEventListener("click", async () => {
-    if (!cur || !confirm("Usunąć „" + cur.name + "”?")) return;
+    if (!cur || !confirm(t("confirmDel", cur.name))) return;
     const name = cur.name; closeSheets();
     try {
       const r = await fetch(urlOf(name) + "?delete", { method: "POST", credentials: "same-origin" });
       if (!r.ok) throw new Error();
-      toast("Usunięto"); known && known.delete(name); refresh();
-    } catch (_) { toast("Nie udało się usunąć"); }
+      toast(t("deleted")); known && known.delete(name); refresh();
+    } catch (_) { toast(t("deleteFail")); }
   });
 
   /* ---------- wysylanie ---------- */
@@ -262,18 +265,18 @@
   function setProgress() {
     const p = total ? Math.min(1, sent / total) : 0;
     $("progArc").style.strokeDashoffset = String(352 * (1 - p));
-    $("orbSub").textContent = Math.round(p * 100) + "% · " + fmtSize(sent) + " z " + fmtSize(total);
+    $("orbSub").textContent = t("progress", Math.round(p * 100), fmtSize(sent), fmtSize(total));
   }
   function busyUi(on) {
     orb.classList.toggle("busy", on);
-    $("orbTitle").textContent = on ? "Wysyłam…" : "Wyślij";
-    if (!on) { $("orbSub").textContent = "dotknij lub upuść pliki"; $("progArc").style.strokeDashoffset = "352"; }
+    $("orbTitle").textContent = on ? t("sending") : t("send");
+    if (!on) { $("orbSub").textContent = t("orbHint"); $("progArc").style.strokeDashoffset = "352"; }
   }
 
   function queueRow(file) {
     const q = document.createElement("div"); q.className = "q";
     const n = document.createElement("span"); n.className = "n"; n.textContent = file.name;
-    const s = document.createElement("span"); s.className = "s"; s.textContent = "w kolejce";
+    const s = document.createElement("span"); s.className = "s"; s.textContent = t("queued");
     const bar = document.createElement("div"); bar.className = "bar";
     const i = document.createElement("i"); bar.appendChild(i);
     q.append(n, s, bar); $("queue").appendChild(q);
@@ -286,7 +289,7 @@
       x.open("PUT", url); x.withCredentials = true;
       x.upload.onprogress = (e) => onBytes(e.loaded);
       x.onload = () => (x.status >= 200 && x.status < 300 ? resolve() : reject(Object.assign(new Error(x.responseText.slice(0, 160)), { status: x.status })));
-      x.onerror = () => reject(Object.assign(new Error("sieć"), { status: 0 }));
+      x.onerror = () => reject(Object.assign(new Error("network"), { status: 0 }));
       x.ontimeout = x.onerror; x.timeout = 120000;
       x.send(blob);
     });
@@ -328,10 +331,10 @@
       } catch (e) {
         if (e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429) {
           await post(part + "?delete").catch(() => {});
-          throw new Error(e.status === 403 || e.status === 413 ? "serwer odrzucił (limit miejsca?)" : (e.message || "odrzucone"));
+          throw new Error(e.status === 403 || e.status === 413 ? t("rejectedFull") : (e.message || t("rejected")));
         }
-        if (++fails > 8) throw new Error("brak sieci");
-        ui.s.textContent = navigator.onLine ? "ponawiam…" : "czekam na sieć…";
+        if (++fails > 8) throw new Error(t("noNet"));
+        ui.s.textContent = navigator.onLine ? t("retrying") : t("waitNet");
         if (!navigator.onLine) await new Promise((r) => addEventListener("online", r, { once: true }));
         await wait(Math.min(8000, 800 * fails));
         try { off = Math.min(file.size, await partSize(part)); } catch (_) {}   // serwer wie najlepiej, ile ma
@@ -346,7 +349,7 @@
     const reply = (await r.text().catch(() => "")).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
     if (!r.ok || !/^k($|\s)/.test(reply)) {
       await post(part + "?delete").catch(() => {});
-      throw new Error(/dup/i.test(reply) ? "ten plik już tu jest" : "serwer odrzucił: " + reply.slice(0, 80));
+      throw new Error(/dup/i.test(reply) ? t("dupe") : t("serverRejected", reply.slice(0, 80)));
     }
     if (known) known.add(finalName);
     return finalName;
@@ -361,32 +364,32 @@
     while (pending.length) {
       const { file, ui } = pending.shift();
       fileBase = sent;
-      ui.s.textContent = "wysyłam…";
+      ui.s.textContent = t("uploading");
       try {
         await uploadOne(file, ui);
         sent = fileBase + file.size; paint(ui, file, file.size); setProgress();
-        ui.q.classList.add("done"); ui.s.textContent = "gotowe"; ok++;
+        ui.q.classList.add("done"); ui.s.textContent = t("done"); ok++;
       } catch (e) {
-        ui.q.classList.add("err"); ui.s.textContent = e.message || "błąd"; bad++;
+        ui.q.classList.add("err"); ui.s.textContent = e.message || t("error"); bad++;
         total -= file.size; sent = fileBase; if (sent > total) sent = total;
       }
       setTimeout(() => ui.q.remove(), bad ? 6000 : 2200);
     }
     if (wl) wl.release().catch(() => {});
     working = false; total = 0; sent = 0; busyUi(false);
-    toast(bad ? "Wysłano " + ok + ", błędy: " + bad : ok === 1 ? "Wysłano" : "Wysłano " + ok + (ok < 5 ? " pliki" : " plików"));
+    toast(bad ? t("sentErr", ok, bad) : ok === 1 ? t("sentOne") : t("sentMany", ok));
     refresh();
   }
 
   function enqueue(list) {
     const arr = Array.from(list || []).filter((f) => f && typeof f.size === "number");
     if (!arr.length) return;
-    if (!loggedIn) return toast("Najpierw się zaloguj");
+    if (!loggedIn) return toast(t("loginFirst"));
     if (capacity) {
       const used = files.reduce((n, f) => n + f.size, 0);
       const incoming = arr.reduce((n, f) => n + f.size, 0) + pending.reduce((n, p) => n + p.file.size, 0);
       if (used + incoming > capacity) {
-        return toast("Za mało miejsca: wolne " + fmtSize(Math.max(0, capacity - used)) + ", do wysłania " + fmtSize(incoming), 5000);
+        return toast(t("noSpace", fmtSize(Math.max(0, capacity - used)), fmtSize(incoming)), 5000);
       }
     }
     for (const file of arr) {
@@ -412,7 +415,7 @@
     const text = $("noteText").value.trim();
     if (!text) return;
     closeSheets();
-    enqueue([new File([text], "notatka-" + stamp() + ".txt", { type: "text/plain" })]);
+    enqueue([new File([text], t("notePrefix") + "-" + stamp() + ".txt", { type: "text/plain" })]);
   });
 
   let dragDepth = 0;
@@ -441,7 +444,7 @@
     for (let i = 0; i < n; i++) {
       const r = await cache.match("/_shared/" + i);
       if (!r) continue;
-      const name = decodeURIComponent(r.headers.get("X-Name") || "plik");
+      const name = decodeURIComponent(r.headers.get("X-Name") || t("fileName"));
       got.push(new File([await r.blob()], name, {
         type: r.headers.get("Content-Type") || "",
         lastModified: parseInt(r.headers.get("X-Modified") || String(Date.now()), 10) }));
@@ -459,6 +462,14 @@
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   addEventListener("online", refresh);
   addEventListener("offline", () => setChip("bad", "offline"));
+
+  for (const b of document.querySelectorAll(".lang")) b.addEventListener("click", () => {
+    PD_I18N.toggle();
+    setChip(chipState[0], chipState[1]);
+    $("loginErr").textContent = "";
+    busyUi(working); if (working) setProgress();
+    if (loggedIn) renderList();
+  });
 
   if ("serviceWorker" in navigator && isSecureContext) {
     navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});

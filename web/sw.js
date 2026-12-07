@@ -1,6 +1,6 @@
 /* PiterDrop service worker: powloka offline + odbior plikow z menu "Udostepnij". */
-const VERSION = "pd-v1";
-const SHELL = ["./", "index.html", "app.css", "app.js", "manifest.webmanifest", "icon.svg",
+const VERSION = "pd-v2";
+const SHELL = ["./", "index.html", "app.css", "i18n.js", "app.js", "manifest.webmanifest", "icon.svg",
                "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 const SHARE_CACHE = "pd-share";
 

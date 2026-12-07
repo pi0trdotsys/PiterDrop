@@ -6,12 +6,13 @@ Built on [copyparty](https://github.com/9001/copyparty) (Docker). Polish version
 
 It joins your tailnet as its own node, `pa` (`http://pa`).
 
-![PiterDrop on a phone: login, inbox, file actions, note](docs/screenshots/piterdrop-mobile.png)
+![PiterDrop on a phone: login, inbox, file actions, note](docs/screenshots/piterdrop-mobile-en.png)
 
-*Login, inbox, file actions and a quick note (the app UI is currently in Polish).*
+*Login, inbox, file actions and a quick note. The UI is available in English and Polish (follows the browser language; switch with the PL/EN button).*
 
 - **Phone first:** big send button, photos / camera / note shortcuts, live inbox (new files from
   other devices show up in seconds), thumbnails, download / share / copy / delete, zip of everything.
+- **Two languages:** English and Polish UI; follows the browser language, switch with the PL/EN button (remembered per device).
 - **Resumable:** files go up in 4 MiB chunks; after a dropped connection the upload continues from
   what the server already has.
 - **PWA:** with HTTPS (`docker-compose.https.yml`, needs *Enable HTTPS* on the Tailscale DNS page)

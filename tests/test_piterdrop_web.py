@@ -72,3 +72,4 @@ def test_app_sanitizes_reserved_characters():
 def test_no_control_characters_in_sources():
     for p in WEB.glob("*.js"):
         assert not re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", p.read_text(encoding="utf-8")), p.name
+
