@@ -12,6 +12,7 @@ It joins your tailnet as its own node, `pa` (`http://pa`).
 
 - **Phone first:** big send button, photos / camera / note shortcuts, live inbox (new files from
   other devices show up in seconds), thumbnails, download / share / copy / delete, zip of everything.
+- **Share from every platform:** Android share sheet (PWA), iOS/macOS Shortcut, Windows *Send to*, Linux/macOS shell and file managers - see [docs/share.md](docs/share.md).
 - **Two languages:** English and Polish UI; follows the browser language, switch with the PL/EN button (remembered per device).
 - **Resumable:** files go up in 4 MiB chunks; after a dropped connection the upload continues from
   what the server already has.

@@ -13,6 +13,7 @@ W tailnecie pojawia się jako osobny węzeł `pa` (`http://pa`).
 
 - **Telefon na pierwszym miejscu:** duży przycisk wysyłania, skróty Zdjęcia / Aparat / Notatka,
   żywa skrzynka, miniatury, pobieranie / udostępnianie / kopiowanie / usuwanie, zip wszystkiego.
+- **Wysyłanie z każdej platformy:** menu Udostępnij na Androidzie (PWA), Skrót na iOS/macOS, *Wyślij do* w Windows, powłoka i menedżery plików na Linuksie/macOS - zobacz [docs/share.pl.md](docs/share.pl.md).
 - **Dwa języki:** interfejs po polsku i angielsku; zależnie od języka przeglądarki, przełącznik PL/EN (zapamiętywany na urządzeniu).
 - **Wznawianie:** pliki lecą porcjami po 4 MiB; po zerwaniu połączenia wysyłanie wraca od miejsca,
   które serwer już ma.

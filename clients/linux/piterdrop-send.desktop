@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Service
+ServiceTypes=KonqPopupMenu/Plugin
+MimeType=application/octet-stream;inode/directory;image/*;video/*;audio/*;text/*;application/*;
+Actions=piterdrop
+X-KDE-Priority=TopLevel
+
+[Desktop Action piterdrop]
+Name=Send to PiterDrop
+Name[pl]=Wyślij do PiterDrop
+Icon=document-send
+Exec=sh -c '"$HOME/.local/bin/piterdrop-send.sh" "$@" || read -r _' sh %F
