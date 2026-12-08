@@ -34,7 +34,7 @@ jobs:
       - name: Compose files are valid
         run: |
           docker compose -f docker-compose.yml config -q
-          docker compose -f docker-compose.https.yml config -q
+          docker compose -f docker-compose.yml -f docker-compose.https.yml config -q
       - name: Python tests
         run: |
           python -m pip install pytest
