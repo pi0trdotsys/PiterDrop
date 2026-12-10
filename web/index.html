@@ -20,7 +20,7 @@
 <main id="app" hidden>
   <header class="top">
     <div class="brand"><span class="logo" aria-hidden="true"></span>PiterDrop</div>
-    <div class="top-r"><button type="button" class="lang"></button>
+    <div class="top-r"><button type="button" class="pill qr" id="bQr" data-i18n-attr="title:qrBtn,aria-label:qrBtn"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM19 14h1v1h-1zM14 19h1v1h-1zM18 18h2v2h-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button><button type="button" class="lang"></button>
       <div class="chip" id="chip" data-i18n-attr="title:chipTitle"><i></i><span data-i18n="connecting">łączenie…</span></div></div>
   </header>
 
@@ -43,9 +43,18 @@
     <div class="queue" id="queue" aria-live="polite"></div>
   </section>
 
+  <section class="incoming" id="incoming" hidden>
+    <h3 data-i18n="incoming">Wysyłane teraz</h3>
+    <div id="incList"></div>
+  </section>
+
   <section class="inbox">
+    <div class="tabs" id="tabs" hidden>
+      <button type="button" id="tInbox" class="on" data-i18n="received">Odebrane</button>
+      <button type="button" id="tKept" data-i18n="tabKept">Zachowane</button>
+    </div>
     <div class="inbox-head">
-      <h2><span data-i18n="received">Odebrane</span> <span id="count"></span></h2>
+      <h2><span id="viewTitle" data-i18n="received">Odebrane</span> <span id="count"></span></h2>
       <div class="inbox-tools">
         <button type="button" class="link" id="bZip" data-i18n="zipAll" hidden>Pobierz wszystko (zip)</button>
       </div>
@@ -53,7 +62,9 @@
     <div class="meter" id="meter" hidden><div><i id="meterBar"></i></div><span id="meterTxt"></span></div>
     <ul class="files" id="files"></ul>
     <p class="empty" id="empty" data-i18n="empty" hidden>Pusto.</p>
-    <p class="foot"><span data-i18n="footA">Pliki same znikają po </span><span id="ttl">36 h</span><span data-i18n="footB">. Dane zostają w RAM.</span></p>
+    <p class="foot" id="footInbox"><span data-i18n="footA">Pliki same znikają po </span><span id="ttl">36 h</span><span data-i18n="footB">. Dane zostają w RAM.</span></p>
+    <p class="foot" id="footKept" data-i18n="keptFoot" hidden></p>
+    <p class="devline"><span data-i18n="deviceLbl">To urządzenie:</span> <button type="button" class="link" id="bDevice"></button></p>
   </section>
 </main>
 
@@ -81,8 +92,10 @@
   </div>
   <div class="sheet-actions">
     <a class="btn primary" id="sDown" data-i18n="download" download>Pobierz</a>
+    <button type="button" class="btn" id="sOpen" data-i18n="preview">Podgląd</button>
     <button type="button" class="btn" id="sShare" data-i18n="share">Udostępnij</button>
     <button type="button" class="btn" id="sCopy" data-i18n="copyLink">Kopiuj link</button>
+    <button type="button" class="btn" id="sKeep" data-i18n="keep" hidden>Zachowaj</button>
     <button type="button" class="btn danger" id="sDel" data-i18n="del">Usuń</button>
   </div>
 </div>
@@ -97,6 +110,26 @@
   </div>
 </div>
 
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" hidden>
+  <div class="v-bar">
+    <span class="v-count" id="vCount"></span>
+    <b class="v-name" id="vName"></b>
+    <button type="button" class="v-btn" id="vMore" data-i18n-attr="aria-label:more" aria-label="Więcej">&#8943;</button>
+    <button type="button" class="v-btn" id="vClose" data-i18n-attr="aria-label:close" aria-label="Zamknij">&#10005;</button>
+  </div>
+  <div class="v-stage" id="vStage"></div>
+  <button type="button" class="v-nav prev" id="vPrev" data-i18n-attr="aria-label:prev" aria-label="Poprzednie">&#8249;</button>
+  <button type="button" class="v-nav next" id="vNext" data-i18n-attr="aria-label:next" aria-label="Następne">&#8250;</button>
+</div>
+
+<div class="sheet" id="qrSheet" role="dialog" aria-modal="true" hidden>
+  <div class="grab"></div>
+  <div class="sheet-head"><div><b data-i18n="qrBtn">Dodaj urządzenie</b><small data-i18n="qrSub"></small></div></div>
+  <div class="qrbox" id="qrBox"></div>
+  <p class="qrurl" id="qrUrl"></p>
+  <div class="sheet-actions"><button type="button" class="btn" id="qrClose" data-i18n="close">Zamknij</button></div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <div class="dropveil" id="veil" hidden><div data-i18n="dropHere">Upuść, aby wysłać</div></div>
 
@@ -105,6 +138,8 @@
 <input type="file" id="fCamera" accept="image/*,video/*" capture="environment" hidden>
 
 <script src="i18n.js"></script>
+<script src="qr.js"></script>
+<script src="viewer.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
