@@ -50,7 +50,7 @@ else echo "UWAGA: w docker-compose.yml nie ma linii z ./data/keep - dopisz w vol
 # 4) restart
 FILES="-f $COMPOSE"; [ -f docker-compose.https.yml ] && FILES="$FILES -f docker-compose.https.yml"
 # shellcheck disable=SC2086
-docker compose $FILES up -d
+docker compose $FILES up -d --force-recreate copyparty   # nowy plik konfiguracji = nowy i-wezel; bez tego kontener widzi stary
 sleep 4
 # shellcheck disable=SC2086
 docker compose $FILES ps
