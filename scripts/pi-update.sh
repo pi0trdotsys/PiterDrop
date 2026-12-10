@@ -31,9 +31,11 @@ if grep -q '^\[/keep\]' "$CONF"; then echo "conf: [/keep] juz jest"; else
     rwmd: $user
   flags:
     e2ds
-    df: 2g            # nie zejdz ponizej 2 GiB wolnego miejsca na karcie
+    # nie zejdz ponizej 2 GiB wolnego miejsca na karcie
+    df: 2g
     vmaxb: 3g
-    lifetime: 1209600 # 14 dni
+    # 14 dni
+    lifetime: 1209600
 KEEP
   echo "conf: dodano [/keep] (konto $user)"
 fi
