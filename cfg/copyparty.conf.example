@@ -53,4 +53,4 @@
 #     e2ds
 #     df: 2g            # nie zejdz ponizej 2 GiB wolnego miejsca na karcie
 #     vmaxb: 3g
-#     lifetime: 1209600 # 14 dni
+#     lifetime: 1209600   # 14 dni
