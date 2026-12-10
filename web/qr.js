@@ -1,6 +1,6 @@
 "use strict";
 /* Maly generator kodow QR (tryb bajtowy, korekcja M, wersje 1-10 = do 213 bajtow).
- * PD_QR.svg(text) zwraca element <svg> zbudowany przez DOM (bez innerHTML). */
+ * PD_QR.svg(text) zwraca element <svg> zbudowany przez DOM (nie tekst HTML). */
 (() => {
   const ECC_PER_BLOCK = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];   // poziom M, wersje 1..10
   const BLOCKS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];

@@ -1,0 +1,6 @@
+# Skopiuj do cfg/ntfy.url (ten plik jest w .gitignore) i uzupelnij. Bez cfg/ntfy.url hook nic nie robi.
+# Copy to cfg/ntfy.url (git-ignored). Without cfg/ntfy.url the hook does nothing.
+url=https://ntfy.example.net/piterdrop-zmien-na-trudny-do-odgadniecia-temat
+click=http://pa        # opcjonalnie: adres otwierany po dotknieciu powiadomienia
+#token=tk_xxx          # opcjonalnie: token dostepu (serwer z uwierzytelnianiem)
+#names=0               # 0 = bez nazwy pliku w tresci (polecane na cudzym serwerze, np. ntfy.sh)

@@ -10,9 +10,14 @@ It joins your tailnet as its own node, `pa` (`http://pa`).
 
 *Login, inbox, file actions and a quick note. The UI is available in English and Polish (follows the browser language; switch with the PL/EN button).*
 
+![PiterDrop: preview, devices, Keep, QR](docs/screenshots/piterdrop-features-en.png)
+
+*Inbox with a live incoming transfer, full-screen preview, the Kept tab and the pairing QR code.*
+
 - **Phone first:** big send button, photos / camera / note shortcuts, live inbox (new files from
   other devices show up in seconds), thumbnails, download / share / copy / delete, zip of everything.
 - **Share from every platform:** Android share sheet (PWA), iOS/macOS Shortcut, Windows *Send to*, Linux/macOS shell and file managers - see [docs/share.md](docs/share.md).
+- **Preview, who sent it, live transfers, Keep, ntfy, QR:** full-screen photo/video/PDF preview, the sending device shown per file, other devices' uploads visible live, an optional *Kept* tab on the SD card, ntfy push and a pairing QR code - see [docs/advanced.md](docs/advanced.md).
 - **Two languages:** English and Polish UI; follows the browser language, switch with the PL/EN button (remembered per device).
 - **Resumable:** files go up in 4 MiB chunks; after a dropped connection the upload continues from
   what the server already has.

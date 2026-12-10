@@ -38,9 +38,13 @@
     lifetime: 129600    # pliki znikaja po 36 h (w sekundach)
     vmaxb: 640m         # wolumen nie przekroczy 640 MiB (tmpfs ma 768m: zapas na wysylki w toku)
     vmaxn: 2k           # ...ani 2048 plikow
+    xar: f,j,/cfg/hooks/ntfy.py   # powiadomienie ntfy o nowym pliku (dziala dopiero z cfg/ntfy.url - patrz docs/advanced.pl.md)
 
-# Opcjonalnie: trwaly katalog na karcie SD. Odkomentuj razem z montowaniem
-# ./data/keep w docker-compose.yml. Ograniczone, zeby nie zapchac SD i nie zuzywac jej bez potrzeby.
+# Opcjonalnie: trwaly katalog na karcie SD - w aplikacji pojawia sie zakladka "Zachowane" i przycisk
+# "Zachowaj" przy pliku (przenosi plik z RAM-u na SD, zanim wygasnie). Wlaczenie:
+#   1) mkdir -p data/keep   2) odkomentuj `- ./data/keep:/w/keep` w docker-compose.yml
+#   3) odkomentuj ponizsza sekcje   4) docker compose up -d
+# Ograniczone, zeby nie zapchac SD i nie zuzywac jej bez potrzeby.
 # [/keep]
 #   /w/keep
 #   accs:

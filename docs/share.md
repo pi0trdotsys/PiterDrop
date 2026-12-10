@@ -39,7 +39,7 @@ piterdrop-send.sh photo.jpg report.pdf
 - **macOS Finder:** Automator -> *Quick Action* (files, Finder) -> *Run Shell Script* with
   `~/.local/bin/piterdrop-send.sh "$@"` (arguments: *as arguments*); or use the Shortcut below.
 
-If a name is already taken, the script adds a time stamp instead of overwriting.
+Uploads are chunked and resumable (run the same command again after a dropped connection). If a name is already taken, the script adds a time stamp instead of overwriting.
 
 ## iPhone, iPad and Mac (Shortcuts)
 

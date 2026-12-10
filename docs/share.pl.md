@@ -39,7 +39,7 @@ piterdrop-send.sh zdjecie.jpg raport.pdf
 - **macOS Finder:** Automator -> *Akcja szybka* (pliki, Finder) -> *Uruchom skrypt powłoki* z
   `~/.local/bin/piterdrop-send.sh "$@"` (dane wejściowe: *jako argumenty*); albo Skrót poniżej.
 
-Gdy nazwa jest zajęta, skrypt dopisuje znacznik czasu zamiast nadpisywać.
+Wysyłanie jest porcjami i wznawialne (po zerwaniu połączenia uruchom to samo polecenie). Gdy nazwa jest zajęta, skrypt dopisuje znacznik czasu zamiast nadpisywać.
 
 ## iPhone, iPad i Mac (Skróty)
 

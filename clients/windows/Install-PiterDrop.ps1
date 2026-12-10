@@ -17,9 +17,10 @@ if ($Uninstall) {
 
 $Url = (Read-Host "Adres PiterDrop / address [$Url]").Trim() -replace '^$', $Url
 $secure = Read-Host 'Haslo / password' -AsSecureString
+$device = (Read-Host "Nazwa tego komputera widoczna przy plikach / device name [$env:COMPUTERNAME]").Trim() -replace '^$', $env:COMPUTERNAME
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'piterdrop-send.ps1') -Destination $dir -Force
-@{ url = $Url; password = ($secure | ConvertFrom-SecureString) } | ConvertTo-Json |
+@{ url = $Url; device = $device; password = ($secure | ConvertFrom-SecureString) } | ConvertTo-Json |
   Set-Content -LiteralPath (Join-Path $dir 'config.json') -Encoding UTF8   # haslo: DPAPI, tylko to konto Windows
 
 $sh = New-Object -ComObject WScript.Shell
