@@ -1,5 +1,7 @@
 # PiterDrop
 
+[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/pi0trdotsys/PiterDrop)](https://scorecard.dev/viewer/?uri=github.com/pi0trdotsys/PiterDrop)
+
 AirDrop-style file drop for your own devices, served from a Raspberry Pi over [Tailscale](https://tailscale.com).
 Send photos and files between phone and laptop - no cloud, nothing on the public internet.
 Built on [copyparty](https://github.com/9001/copyparty) (Docker). Polish version: [README.pl.md](README.pl.md).
