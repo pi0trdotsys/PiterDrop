@@ -464,8 +464,9 @@
   async function partSize(url) {
     const r = await fetch(url, { method: "HEAD", credentials: "same-origin", cache: "no-store" });
     if (r.status === 404) return 0;
-    if (!r.ok) throw Object.assign(new Error("http " + r.status), { status: r.status });
-    return parseInt(r.headers.get("content-length") || "0", 10);
+    const n = parseInt(r.headers.get("content-length"), 10);
+    if (!r.ok || !(n >= 0)) throw Object.assign(new Error("http " + r.status), { status: r.ok ? 0 : r.status });
+    return n;
   }
 
   let fileBase = 0;   // bajty kolejki wyslane przed biezacym plikiem
@@ -487,32 +488,39 @@
 
   async function uploadCore(file, ui, id) {
     const part = API + id + PART;
-    let off = 0;
-    try { off = await partSize(part); } catch (_) { off = 0; }
-    if (off > file.size) { await post(part + "?delete"); off = 0; }
-    sent = fileBase + off; paint(ui, file, off); setProgress();
+    const show = (done) => { sent = fileBase + done; paint(ui, file, done); setProgress(); };
+    let fails = 0, restarts = 0;
+    const retryLater = async (e) => {
+      if (e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429) {
+        await post(part + "?delete").catch(() => {});
+        throw new Error(e.status === 403 || e.status === 413 ? t("rejectedFull") : (e.message || t("rejected")));
+      }
+      if (++fails > 8) throw new Error(t("noNet"));
+      ui.s.textContent = navigator.onLine ? t("retrying") : t("waitNet");
+      if (!navigator.onLine) await new Promise((r) => addEventListener("online", r, { once: true }));
+      await wait(Math.min(8000, 800 * fails));
+    };
 
     if (file.size === 0) await putChunk(part + "?apnd&ck", new Blob([]), () => {});
-    let fails = 0;
-    while (off < file.size) {
-      const end = Math.min(file.size, off + CHUNK);
-      try {
-        await putChunk(part + "?apnd&ck", file.slice(off, end), (loaded) => {
-          sent = fileBase + off + loaded; paint(ui, file, off + loaded); setProgress();
-        });
-        off = end; fails = 0;
-      } catch (e) {
-        if (e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429) {
-          await post(part + "?delete").catch(() => {});
-          throw new Error(e.status === 403 || e.status === 413 ? t("rejectedFull") : (e.message || t("rejected")));
-        }
-        if (++fails > 8) throw new Error(t("noNet"));
-        ui.s.textContent = navigator.onLine ? t("retrying") : t("waitNet");
-        if (!navigator.onLine) await new Promise((r) => addEventListener("online", r, { once: true }));
-        await wait(Math.min(8000, 800 * fails));
-        try { off = Math.min(file.size, await partSize(part)); } catch (_) {}   // serwer wie najlepiej, ile ma
+    // Porcja bez odpowiedzi mogla dojsc w calosci, w czesci albo wcale, a przegladarka po zerwaniu polaczenia
+    // potrafi sama, bez zadnego bledu, wyslac ja drugi raz. Dlatego przed kazda porcja i na koncu pytamy serwer,
+    // ile ma, i bez tej liczby nic nie dopisujemy. Poprawny rozmiar lezy miedzy min a max.
+    let min = 0, max = file.size;
+    for (;;) {
+      let off;
+      try { off = await partSize(part); } catch (e) { await retryLater(e); continue; }
+      if (off < min || off > max) {            // cos dopisalo sie dwa razy albo zginelo: od nowa
+        await post(part + "?delete").catch(() => {});
+        if (++restarts > 3) throw new Error(t("damaged"));
+        min = max = 0; continue;
       }
-      sent = fileBase + off; paint(ui, file, off); setProgress();
+      show(off);
+      if (off === file.size) break;
+      min = off; max = Math.min(file.size, off + CHUNK);
+      try {
+        await putChunk(part + "?apnd&ck", file.slice(min, max), (loaded) => show(off + loaded));
+        min = max; fails = 0;
+      } catch (e) { await retryLater(e); }
     }
 
     const taken = new Set(files.map((f) => f.name));

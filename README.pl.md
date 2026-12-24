@@ -21,7 +21,7 @@ W tailnecie pojawia się jako osobny węzeł `pa` (`http://pa`).
 - **Podgląd, kto wysłał, transfery na żywo, Zachowane, ntfy, QR:** podgląd zdjęć/wideo/PDF na cały ekran, urządzenie nadawcy przy pliku, wysyłki innych urządzeń na żywo, opcjonalna zakładka *Zachowane* na karcie SD, push przez ntfy i kod QR do parowania - zobacz [docs/advanced.pl.md](docs/advanced.pl.md).
 - **Dwa języki:** interfejs po polsku i angielsku; zależnie od języka przeglądarki, przełącznik PL/EN (zapamiętywany na urządzeniu).
 - **Wznawianie:** pliki lecą porcjami po 4 MiB; po zerwaniu połączenia wysyłanie wraca od miejsca,
-  które serwer już ma.
+  które serwer już ma. Plik pojawia się dopiero, gdy na serwerze ma ten sam rozmiar.
 - **PWA:** z HTTPS (`docker-compose.https.yml`, wymaga *Enable HTTPS* na stronie DNS w Tailscale)
   instaluje się na ekranie głównym i pojawia się w menu „Udostępnij” na Androidzie.
 - **Oszczędza kartę SD i RAM:** katalog wymiany i indeks to **tmpfs**, pliki znikają po 36 h,

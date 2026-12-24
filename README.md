@@ -22,7 +22,7 @@ It joins your tailnet as its own node, `pa` (`http://pa`).
 - **Preview, who sent it, live transfers, Keep, ntfy, QR:** full-screen photo/video/PDF preview, the sending device shown per file, other devices' uploads visible live, an optional *Kept* tab on the SD card, ntfy push and a pairing QR code - see [docs/advanced.md](docs/advanced.md).
 - **Two languages:** English and Polish UI; follows the browser language, switch with the PL/EN button (remembered per device).
 - **Resumable:** files go up in 4 MiB chunks; after a dropped connection the upload continues from
-  what the server already has.
+  what the server already has. A file shows up only when the server's copy has the same size.
 - **PWA:** with HTTPS (`docker-compose.https.yml`, needs *Enable HTTPS* on the Tailscale DNS page)
   it installs to the home screen and appears in the Android share sheet.
 - **Gentle on SD card and RAM:** the drop folder and index are **tmpfs** (no SD writes), files expire
