@@ -176,3 +176,17 @@ test("odmowa serwera (brak miejsca) konczy wysylke bez ponawiania", async () => 
   assert.equal(server.puts, 2);
   assert.deepEqual([...server.files.keys()], []);
 });
+
+/* ---------- start ---------- */
+test("start bez sieci pokazuje aplikacje ze stanem polaczenia, a po powrocie serwera sama sie laczy", async () => {
+  const server = new Server();
+  server.handle = () => { throw networkError(); };
+  const $ = openApp(server);
+  $("app").hidden = true; $("login").hidden = true;       // tak zaczyna index.html
+  await until("ekranu aplikacji", () => $("app").hidden === false);
+  assert.equal($("login").hidden, true);
+  assert.equal($("chip").lastElementChild.textContent, "no connection");
+
+  delete server.handle;                                   // serwer wraca, przegladarka nie zglasza zdarzenia "online"
+  await until("polaczenia", () => $("chip").lastElementChild.textContent === "connected");
+});
