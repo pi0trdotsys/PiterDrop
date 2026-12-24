@@ -14,8 +14,44 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="app.css">
+<noscript><style>#splash{display:none}</style></noscript>
 </head>
 <body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="npMark" viewBox="136 122 240 180"><path stroke-width="14" d="M190 130q-22 0-22 22v38q0 22-22 22 22 0 22 22v38q0 22 22 22M322 130q22 0 22 22v38q0 22 22 22-22 0-22 22v38q0 22-22 22"/><path stroke-width="13" d="M204 275V155l104 120V155"/><circle cx="308" cy="285" r="10" fill="currentColor" stroke="none"/></symbol></svg>
+
+<div id="splash" aria-hidden="true">
+  <svg class="splash-app" viewBox="0 0 512 512">
+    <linearGradient id="splashGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#22d3ee"/><stop offset="1" stop-color="#7c5cff"/></linearGradient>
+    <g fill="none" stroke="url(#splashGrad)">
+      <circle class="s-wave" cx="256" cy="256" r="196" stroke-width="6"/>
+      <circle class="s-r2" cx="256" cy="256" r="196" stroke-opacity=".25" stroke-width="10"/>
+      <circle class="s-r1" cx="256" cy="256" r="140" stroke-opacity=".5" stroke-width="12"/>
+    </g>
+    <circle class="s-core" cx="256" cy="256" r="88" fill="url(#splashGrad)"/>
+    <path class="s-arrow" d="M256 296V212m0 0-34 34m34-34 34 34" fill="none" stroke="#070b12" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <p class="studio"><svg><use href="#npMark"/></svg>NullPointer Studio</p>
+</div>
+<script>
+/* Ekran startowy: przy pierwszym wczytaniu w karcie, przez 0,9 s albo do gotowosci aplikacji (najdluzej 4 s). */
+(() => {
+  const box = document.getElementById("splash"), start = performance.now();
+  try {
+    if (sessionStorage.getItem("pd-splash")) return box.remove();
+    sessionStorage.setItem("pd-splash", "1");
+  } catch (_) { /* pamiec zablokowana: po prostu pokaz */ }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return box.remove();
+  const shown = (id) => { const el = document.getElementById(id); return el && !el.hidden; };
+  const watch = new MutationObserver(() => { if (shown("app") || shown("login")) end(); });
+  watch.observe(document.body, { subtree: true, attributeFilter: ["hidden"] });
+  const late = setTimeout(end, 4000);
+  function end() {
+    watch.disconnect(); clearTimeout(late);
+    setTimeout(() => { box.classList.add("done"); setTimeout(() => box.remove(), 240); }, Math.max(0, start + 900 - performance.now()));
+  }
+})();
+</script>
 
 <main id="app" hidden>
   <header class="top">
@@ -65,6 +101,7 @@
     <p class="foot" id="footInbox"><span data-i18n="footA">Pliki same znikają po </span><span id="ttl">36 h</span><span data-i18n="footB">. Dane zostają w RAM.</span></p>
     <p class="foot" id="footKept" data-i18n="keptFoot" hidden></p>
     <p class="devline"><span data-i18n="deviceLbl">To urządzenie:</span> <button type="button" class="link" id="bDevice"></button></p>
+    <p class="studio"><svg aria-hidden="true"><use href="#npMark"/></svg>NullPointer Studio</p>
   </section>
 </main>
 

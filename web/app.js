@@ -127,6 +127,7 @@
     catch (e) {
       if (e.status === 401 || e.status === 403 || e.status === 404) return showLogin();
       setChip("bad", "noConn");
+      if ($("login").hidden) $("app").hidden = false;   // start bez sieci: stan polaczenia zamiast pustej strony
       return;
     }
     if (!d.perms || !d.perms.includes("write")) {
@@ -571,7 +572,7 @@
   function enqueue(list) {
     const arr = Array.from(list || []).filter((f) => f && typeof f.size === "number");
     if (!arr.length) return;
-    if (!loggedIn) return toast(t("loginFirst"));
+    if (!loggedIn) return toast(t(chipState[0] === "bad" ? "noConn" : "loginFirst"));
     if (capacity) {
       const used = files.reduce((n, f) => n + f.size, 0);
       const incoming = arr.reduce((n, f) => n + f.size, 0) + pending.reduce((n, p) => n + p.file.size, 0);
@@ -645,7 +646,7 @@
   function schedule() {          // gesciej (2 s), gdy ktos wysyla plik; inaczej co 5 s
     clearTimeout(pollT);
     pollT = setTimeout(async () => {
-      if (!document.hidden && loggedIn) await refresh().catch(() => {});
+      if (!document.hidden && (loggedIn || $("login").hidden)) await refresh().catch(() => {});   // takze po starcie bez sieci
       schedule();
     }, incomingActive ? 2000 : 5000);
   }
