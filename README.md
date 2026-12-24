@@ -25,7 +25,7 @@ It runs on a Raspberry Pi at home and is reachable only inside your private [Tai
 
 | Inbox | File actions | Quick note | Sign in |
 |---|---|---|---|
-| ![Inbox on a phone: a big Send button, shortcuts for photos, camera and note, and a list of received files](docs/screenshots/mobile-en-inbox.png) | ![Panel of one file with the buttons Download, Share, Copy link and Delete](docs/screenshots/mobile-en-sheet.png) | ![Window for typing a note or a link](docs/screenshots/mobile-en-note.png) | ![Sign-in screen with a password field](docs/screenshots/mobile-en-login.png) |
+| ![Inbox on a phone: a big Send button, shortcuts for photos, camera and note, and a list of received files](docs/screenshots/mobile-en-inbox.png) | ![Panel of one file with the buttons Download, Preview, Share, Copy link, Keep and Delete](docs/screenshots/mobile-en-sheet.png) | ![Window for typing a note or a link](docs/screenshots/mobile-en-note.png) | ![Sign-in screen with a password field](docs/screenshots/mobile-en-login.png) |
 
 ![Four screens: inbox with a transfer in progress, full-screen photo preview, the Kept tab and a QR code for adding a device](docs/screenshots/piterdrop-features-en.png)
 
