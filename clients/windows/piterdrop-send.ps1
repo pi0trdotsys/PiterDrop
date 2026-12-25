@@ -20,10 +20,16 @@ if (-not $Paths) { Write-Host "Uzycie / usage: piterdrop-send.ps1 plik [plik ...
 function Enc([string]$s) { [uri]::EscapeDataString($s) }
 function Cu { & $curl -sS -H "PW: $pw" @args }
 function Status([string]$u) { [string](& $curl -s -o NUL -w '%{http_code}' -I -H "PW: $pw" $u) }
-function Clen([string]$u) {            # content-length z HEAD, 0 gdy brak pliku
-  $h = & $curl -sI -H "PW: $pw" $u
-  foreach ($l in $h) { if ($l -match '^content-length:\s*(\d+)') { return [int64]$Matches[1] } }
-  return 0
+function Part-Size([string]$u) {       # ile pliku ma serwer; 0 = nie ma go wcale; -1 = brak odpowiedzi, -2 = serwer odmowil
+  $code = ''; $len = -1
+  foreach ($l in (& $curl -s -I -w 'http=%{http_code}' -H "PW: $pw" $u)) {
+    if ($l -match '^content-length:\s*(\d+)') { $len = [int64]$Matches[1] }
+    if ($l -match '^http=(\d+)') { $code = $Matches[1] }
+  }
+  if ($code -eq '404') { return [int64]0 }
+  if ($code -eq '200') { return [int64]$len }
+  if ($code -match '^(408|429|5..|000|)$') { return [int64]-1 }
+  return [int64]-2
 }
 function Put-Bytes([byte[]]$bytes, [string]$u) {
   $tmp = [IO.Path]::GetTempFileName()
@@ -36,31 +42,45 @@ function Send-One($item) {
   $sha = [Security.Cryptography.SHA1]::Create()
   $hex = ([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes("$name|$size|$($item.LastWriteTimeUtc.Ticks)"))) -replace '-', '').Substring(0, 12).ToLower()
   $part = "$url/drop/pd-ps-$hex-$size.pdpart"
-  $off = if ((Status $part) -eq '200') { Clen $part } else { 0 }
-  if ($off -gt $size) { Cu -X POST -o NUL "${part}?delete"; $off = 0 }
-  if ($off -gt 0) { Write-Host "Wznawiam od / resuming at $off z / of $size B: $name" }
-
   $fs = [IO.File]::OpenRead($item.FullName)
   try {
-    $fails = 0
+    # Porcja bez odpowiedzi mogla dojsc w calosci, w czesci albo wcale. Dlatego przed kazda porcja i na koncu
+    # pytamy serwer, ile ma, i bez tej liczby nic nie dopisujemy. Poprawny rozmiar lezy miedzy $min a $max.
+    # A chunk without a reply may have arrived whole, in part or not at all, so ask the server before every chunk.
+    $fails = 0; $restarts = 0; $min = [int64]0; $max = $size; $first = $true
     if ($size -eq 0) { [void](Put-Bytes ([byte[]]@()) "${part}?apnd&ck") }
-    while ($off -lt $size) {
-      $n = [int][Math]::Min($chunk, $size - $off)
-      $buf = New-Object byte[] $n
-      [void]$fs.Seek($off, 'Begin'); [void]$fs.Read($buf, 0, $n)
-      $rc = Put-Bytes $buf "${part}?apnd&ck"
-      if ($rc -eq 0) {
-        $off += $n; $fails = 0
-        Write-Host -NoNewline ("`r{0}: {1}%" -f $name, [int]($off * 100 / $size))
-      } elseif ($rc -eq 22) {                                   # serwer odrzucil (zle haslo, brak miejsca): bez ponawiania
+    while ($true) {
+      $refused = $false
+      $off = Part-Size $part
+      if ($off -ge 0) {
+        if ($off -lt $min -or $off -gt $max) {                  # cos dopisalo sie dwa razy albo zginelo: od nowa
+          Cu -X POST -o NUL "${part}?delete" | Out-Null
+          $restarts++
+          if ($restarts -gt 3) { Write-Host; Write-Host "BLAD / FAILED (zly rozmiar na serwerze / wrong size on the server): $name" -ForegroundColor Red; return $false }
+          $min = $max = [int64]0; continue
+        }
+        if ($first -and $off -gt 0) { Write-Host "Wznawiam od / resuming at $off z / of $size B: $name" }
+        $first = $false
+        if ($off -ge $size) { break }
+        $n = [int][Math]::Min($chunk, $size - $off)
+        $buf = New-Object byte[] $n
+        [void]$fs.Seek($off, 'Begin'); [void]$fs.Read($buf, 0, $n)
+        $min = $off; $max = $off + $n
+        $rc = Put-Bytes $buf "${part}?apnd&ck"
+        if ($rc -eq 0) {
+          $min = $max; $fails = 0
+          Write-Host -NoNewline ("`r{0}: {1}%" -f $name, [int]($max * 100 / $size))
+          continue
+        }
+        $refused = ($rc -eq 22)                                 # 4xx/5xx od serwera (zle haslo, brak miejsca)
+      } elseif ($off -eq -2) { $refused = $true }
+      if ($refused) {                                           # bez ponawiania
         Write-Host; Write-Host "BLAD / FAILED (serwer odrzucil / server refused): $name" -ForegroundColor Red
         Cu -X POST -o NUL "${part}?delete" | Out-Null; return $false
-      } else {
-        $fails++
-        if ($fails -gt 8) { Write-Host; Write-Host "BLAD / FAILED (brak sieci / no network): $name - uruchom ponownie, aby wznowic / run again to resume" -ForegroundColor Red; return $false }
-        Start-Sleep -Seconds ([Math]::Min(15, $fails * 2))
-        $off = Clen $part                                       # serwer wie najlepiej, ile ma
       }
+      $fails++
+      if ($fails -gt 8) { Write-Host; Write-Host "BLAD / FAILED (brak sieci / no network): $name - uruchom ponownie, aby wznowic / run again to resume" -ForegroundColor Red; return $false }
+      Start-Sleep -Seconds ([Math]::Min(15, $fails * 2))
     }
     if ($size -gt 0) { Write-Host }
   } finally { $fs.Dispose() }
