@@ -37,38 +37,57 @@ urlenc() { # kodowanie procentowe (bajtami, bez zaleznosci od locale)
 cu() { curl -sS -H "PW: $PD_PASSWORD" "$@"; }
 status() { cu -o /dev/null -w '%{http_code}' "$@" 2>/dev/null || echo 000; }
 mtime() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null || echo 0; }
-clen() { # content-length z HEAD ("" gdy brak pliku)
-  cu -I "$1" 2>/dev/null | tr -d '\r' | awk -F': *' 'tolower($1)=="content-length"{print $2}' | tail -n 1
+part_size() { # ile pliku ma serwer; 0 = nie ma go wcale; kod 1 = brak odpowiedzi, 2 = serwer odmowil
+  head=$(cu -I -w 'http=%{http_code}\n' "$1" 2>/dev/null | tr -d '\r')
+  case "$(printf '%s\n' "$head" | sed -n 's/^http=//p' | tail -n 1)" in
+    404) echo 0 ;;
+    200) n=$(printf '%s\n' "$head" | awk -F': *' 'tolower($1)=="content-length"{print $2}' | tail -n 1)
+         [ -n "$n" ] || return 1
+         echo "$n" ;;
+    408|429|5??|000|"") return 1 ;;
+    *) return 2 ;;
+  esac
 }
 
 send_one() {
   f=$1; name=$(basename "$f"); size=$(wc -c < "$f" | tr -d ' ')
   id="pd-sh-$(printf '%s|%s|%s' "$name" "$size" "$(mtime "$f")" | cksum | awk '{print $1}')-$size"
   part="$PD_URL/drop/$id.pdpart"
-  [ "$(status -I "$part")" = "200" ] && off=$(clen "$part") || off=0
-  off=${off:-0}
-  [ "$off" -le "$size" ] || { cu -X POST -o /dev/null "$part?delete" || true; off=0; }
-  [ "$off" -eq 0 ] || echo "Wznawiam od / resuming at $off z / of $size B: $name"
 
-  fails=0
+  # Porcja bez odpowiedzi mogla dojsc w calosci, w czesci albo wcale. Dlatego przed kazda porcja i na koncu
+  # pytamy serwer, ile ma, i bez tej liczby nic nie dopisujemy. Poprawny rozmiar lezy miedzy min a max.
+  # A chunk without a reply may have arrived whole, in part or not at all, so ask the server before every chunk.
+  fails=0; restarts=0; min=0; max=$size; first=1
   if [ "$size" -eq 0 ]; then : > "$TMP"; cu -fo /dev/null -T "$TMP" "$part?apnd&ck"; fi
-  while [ "$off" -lt "$size" ]; do
-    tail -c +$((off + 1)) "$f" | head -c "$CHUNK" > "$TMP"
-    n=$(wc -c < "$TMP" | tr -d ' ')
-    if cu -fo /dev/null -T "$TMP" "$part?apnd&ck"; then
-      off=$((off + n)); fails=0
-      printf '\r%s: %d%%' "$name" $((off * 100 / size))
-    else
-      rc=$?
-      if [ "$rc" -eq 22 ]; then                          # 4xx/5xx od serwera (np. zle haslo, brak miejsca): bez ponawiania
-        echo; echo "BLAD / FAILED (serwer odrzucil / server refused): $f" >&2
-        cu -X POST -o /dev/null "$part?delete" 2>/dev/null || true; return 1
+  while :; do
+    rc=0; off=$(part_size "$part") || rc=$?
+    if [ "$rc" -eq 0 ]; then
+      if [ "$off" -lt "$min" ] || [ "$off" -gt "$max" ]; then   # cos dopisalo sie dwa razy albo zginelo: od nowa
+        cu -X POST -o /dev/null "$part?delete" 2>/dev/null || true
+        restarts=$((restarts + 1))
+        if [ "$restarts" -gt 3 ]; then echo; echo "BLAD / FAILED (zly rozmiar na serwerze / wrong size on the server): $f" >&2; return 1; fi
+        min=0; max=0; continue
       fi
-      fails=$((fails + 1))
-      if [ "$fails" -gt 8 ]; then echo; echo "BLAD / FAILED (brak sieci / no network): $f - uruchom ponownie, aby wznowic / run again to resume" >&2; return 1; fi
-      sleep $((fails < 8 ? fails * 2 : 15))
-      off=$(clen "$part"); off=${off:-0}                # serwer wie najlepiej, ile ma
+      if [ "$first" -eq 1 ] && [ "$off" -gt 0 ]; then echo "Wznawiam od / resuming at $off z / of $size B: $name"; fi
+      first=0
+      [ "$off" -lt "$size" ] || break
+      tail -c +$((off + 1)) "$f" | head -c "$CHUNK" > "$TMP"
+      min=$off; max=$((off + $(wc -c < "$TMP")))
+      cu -fo /dev/null -T "$TMP" "$part?apnd&ck" || rc=$?
+      if [ "$rc" -eq 0 ]; then
+        min=$max; fails=0
+        printf '\r%s: %d%%' "$name" $((max * 100 / size))
+        continue
+      fi
+      [ "$rc" -ne 22 ] || rc=2                           # 4xx/5xx od serwera (np. zle haslo, brak miejsca)
     fi
+    if [ "$rc" -eq 2 ]; then                             # bez ponawiania
+      echo; echo "BLAD / FAILED (serwer odrzucil / server refused): $f" >&2
+      cu -X POST -o /dev/null "$part?delete" 2>/dev/null || true; return 1
+    fi
+    fails=$((fails + 1))
+    if [ "$fails" -gt 8 ]; then echo; echo "BLAD / FAILED (brak sieci / no network): $f - uruchom ponownie, aby wznowic / run again to resume" >&2; return 1; fi
+    sleep $((fails < 8 ? fails * 2 : 15))
   done
   [ "$size" -eq 0 ] || echo
 
